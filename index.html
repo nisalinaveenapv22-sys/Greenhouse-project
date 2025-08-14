@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Greenhouse Monitor & Control</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f0f9f0;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    #time {
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+
+    .card-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      flex: 0 0 200px;
+      padding: 20px;
+      border-radius: 10px;
+      background: white;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      text-align: center;
+      font-size: 18px;
+    }
+
+    .temp { color: orange; }
+    .humidity { color: blue; }
+    .soil { color: green; }
+    .co2 { color: gray; }
+    .npk { color: brown; }
+    .ec { color: purple; }
+    .ph { color: teal; }
+
+    .control-btn {
+      padding: 10px 25px;
+      margin: 5px;
+      border: none;
+      border-radius: 5px;
+      background: #4CAF50;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .control-btn.off {
+      background: red;
+    }
+
+    .control-container {
+      margin-bottom: 30px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌱 My Greenhouse Monitor & Control</h1>
+  <p id="time">Last Updated: --</p>
+
+  <!-- Sensor Cards -->
+  <div class="card-container">
+    <div class="card temp">🌡 Temperature: <span id="temp">--</span> °C</div>
+    <div class="card humidity">💧 Humidity: <span id="humidity">--</span> %</div>
+    <div class="card soil">🌱 Soil Moisture: <span id="soil">--</span> %</div>
+    <div class="card co2">🌬 CO₂: <span id="co2">--</span> ppm</div>
+    <div class="card npk">🌾 Nitrogen (N): <span id="n">--</span> mg/kg</div>
+    <div class="card npk">🌾 Phosphorus (P): <span id="p">--</span> mg/kg</div>
+    <div class="card npk">🌾 Potassium (K): <span id="k">--</span> mg/kg</div>
+    <div class="card ec">⚡ EC: <span id="ec">--</span> mS/cm</div>
+    <div class="card ph">🧪 pH: <span id="ph">--</span></div>
+  </div>
+
+  <!-- Controls -->
+  <h2>⚙️ Controls</h2>
+  <div class="control-container">
+    <button class="control-btn" id="fertBtn" onclick="toggleControl('fertilizer')">Fertilizer Pump</button>
+    <button class="control-btn" id="waterBtn" onclick="toggleControl('water')">Water Pump</button>
+    <button class="control-btn" id="tempBtn" onclick="toggleControl('temp')">Temperature Control</button>
+  </div>
+
+  <script>
+    let pumpStatus = {
+      fertilizer: false,
+      water: false,
+      temp: false
+    };
+
+    function updateData() {
+      fetch('/data.json')
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById("temp").textContent = data.temp;
+          document.getElementById("humidity").textContent = data.humidity;
+          document.getElementById("soil").textContent = data.soil;
+          document.getElementById("co2").textContent = data.co2;
+          document.getElementById("n").textContent = data.n;
+          document.getElementById("p").textContent = data.p;
+          document.getElementById("k").textContent = data.k;
+          document.getElementById("ec").textContent = data.ec;
+          document.getElementById("ph").textContent = data.ph;
+          document.getElementById("time").textContent = "Last Updated: " + new Date().toLocaleString();
+        });
+    }
+
+    function toggleControl(device) {
+      fetch(`/control?device=${device}`, { method: 'POST' })
+        .then(res => res.text())
+        .then(msg => {
+          alert(msg);
+          // Toggle button color
+          pumpStatus[device] = !pumpStatus[device];
+          const btn = document.getElementById(device + 'Btn');
+          btn.classList.toggle('off', !pumpStatus[device]);
+        });
+    }
+
+    setInterval(updateData, 5000);
+    updateData();
+  </script>
+</body>
+</html>
